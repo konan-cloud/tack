@@ -1,5 +1,5 @@
 {
-  "name": "tack",
+  "name": "@konan.cloud/tack",
   "version": "0.1.0",
   "description": "Web-based file explorer for object storage",
   "type": "module",
@@ -14,22 +14,35 @@
   },
   "files": [
     "dist",
-    "bin"
+    "bin",
+    "README.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "prebuild": "pnpm --filter @tack/web build",
+    "build": "tsup && rm -rf dist/public && cp -r ../web/dist dist/public && cp ../../README.md .",
     "dev": "tsx watch src/index.ts serve",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tack/server": "workspace:*",
-    "@tack/shared": "workspace:*",
+    "@aws-sdk/client-s3": "^3.500.0",
+    "@aws-sdk/s3-request-presigner": "^3.500.0",
+    "@azure/storage-blob": "^12.17.0",
+    "@fastify/cors": "^9.0.0",
+    "@fastify/multipart": "^8.0.0",
+    "@fastify/static": "^7.0.0",
+    "@google-cloud/storage": "^7.7.0",
     "commander": "^12.0.0",
     "dotenv": "^16.4.0",
-    "open": "^10.0.0"
+    "fastify": "^4.26.0",
+    "mime-types": "^2.1.35",
+    "open": "^10.0.0",
+    "pino-pretty": "^10.3.0"
   },
   "devDependencies": {
+    "@tack/server": "workspace:*",
+    "@tack/shared": "workspace:*",
+    "tsup": "^8.5.1",
     "tsx": "^4.7.0",
     "typescript": "^5.3.0"
   },
@@ -41,6 +54,11 @@
     "azure",
     "file-explorer"
   ],
-  "author": "",
+  "author": "Konan Cloud",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/konan-cloud/tack.git"
+  },
+  "homepage": "https://github.com/konan-cloud/tack#readme",
   "license": "MIT"
 }
