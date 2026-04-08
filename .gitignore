@@ -45,3 +45,6 @@ temp/
 
 # Lock files (optional - uncomment if you want to ignore)
 # pnpm-lock.yaml
+
+packages/cli/README.md
+

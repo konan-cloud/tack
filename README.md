@@ -13,13 +13,13 @@ A web-based file explorer for object storage. Supports AWS S3, Google Cloud Stor
 ## Installation
 
 ```bash
-npm install -g tack
+npm install -g @konan.cloud/tack
 ```
 
 Or run directly with npx:
 
 ```bash
-npx tack serve
+npx @konan.cloud/tack serve
 ```
 
 ## Usage
