@@ -1,5 +1,5 @@
 {
-  "name": "tack",
+  "name": "@konan.cloud/tack",
   "version": "0.1.0",
   "description": "Web-based file explorer for object storage",
   "type": "module",
