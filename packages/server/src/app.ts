@@ -26,6 +26,16 @@ export interface AppOptions {
 export async function createApp(options: AppOptions): Promise<FastifyInstance> {
   const { storage, logger = true, staticDir } = options;
   const storageRef: { current: StorageProvider | null } = { current: storage };
+
+  // A proxy that always delegates to storageRef.current so route plugins
+  // that capture `storage` at init time still see the live provider.
+  const liveStorage = new Proxy({} as StorageProvider, {
+    get(_target, prop) {
+      const current = storageRef.current;
+      if (!current) throw new Error("Storage not configured");
+      return Reflect.get(current, prop, current);
+    },
+  });
   console.log("Creating Tack server application...");
   const fastify = Fastify({
     logger: logger
@@ -94,26 +104,10 @@ export async function createApp(options: AppOptions): Promise<FastifyInstance> {
             });
           }
         });
-        await guarded.register(bucketsRoutes, {
-          get storage() {
-            return storageRef.current!;
-          },
-        });
-        await guarded.register(objectsRoutes, {
-          get storage() {
-            return storageRef.current!;
-          },
-        });
-        await guarded.register(foldersRoutes, {
-          get storage() {
-            return storageRef.current!;
-          },
-        });
-        await guarded.register(searchRoutes, {
-          get storage() {
-            return storageRef.current!;
-          },
-        });
+        await guarded.register(bucketsRoutes, { storage: liveStorage });
+        await guarded.register(objectsRoutes, { storage: liveStorage });
+        await guarded.register(foldersRoutes, { storage: liveStorage });
+        await guarded.register(searchRoutes, { storage: liveStorage });
       });
     },
     { prefix: "/api" },
