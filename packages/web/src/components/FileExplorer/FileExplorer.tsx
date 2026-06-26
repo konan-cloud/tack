@@ -63,6 +63,18 @@ function getExtension(name: string): string {
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
 }
 
+function getFileTypeLabel(name: string, contentType?: string): string {
+  const extension = getExtension(name);
+  if (extension) return extension.toUpperCase();
+
+  if (contentType) {
+    const subtype = contentType.split("/").pop()?.split("+")[0]?.trim();
+    if (subtype) return subtype.toUpperCase();
+  }
+
+  return "File";
+}
+
 function sortObjects(
   objects: StorageObject[],
   config: SortConfig,
@@ -380,47 +392,51 @@ export function FileExplorer({
           <table className="w-full">
             <thead className="sticky top-0 bg-vault-card border-b border-vault-border">
               <tr className="text-left text-xs text-vault-text-muted uppercase tracking-wider">
-                {(["name", "size", "lastModified"] as const).map(field => {
-                  const labels: Record<string, string> = {
-                    name: "Name",
-                    size: "Size",
-                    lastModified: "Modified",
-                  };
-                  const active = sortConfig.field === field;
-                  const Icon = active
-                    ? sortConfig.direction === "asc"
-                      ? ArrowUp
-                      : ArrowDown
-                    : ArrowUpDown;
-                  const widths: Record<string, string> = {
-                    name: "",
-                    size: "w-32",
-                    lastModified: "w-48",
-                  };
-                  return (
-                    <th
-                      key={field}
-                      className={`px-6 py-3 font-medium ${widths[field]} cursor-pointer select-none group hover:text-vault-text transition-colors`}
-                      onClick={() => {
-                        if (sortConfig.field === field) {
-                          setSortConfig(c => ({
-                            ...c,
-                            direction: c.direction === "asc" ? "desc" : "asc",
-                          }));
-                        } else {
-                          setSortConfig({ field, direction: "asc" });
-                        }
-                      }}
-                    >
-                      <span className="flex items-center gap-1">
-                        {labels[field]}
-                        <Icon
-                          className={`w-3 h-3 ${active ? "opacity-100" : "opacity-30 group-hover:opacity-60"}`}
-                        />
-                      </span>
-                    </th>
-                  );
-                })}
+                {(["name", "type", "size", "lastModified"] as const).map(
+                  field => {
+                    const labels: Record<string, string> = {
+                      name: "Name",
+                      type: "Type",
+                      size: "Size",
+                      lastModified: "Modified",
+                    };
+                    const active = sortConfig.field === field;
+                    const Icon = active
+                      ? sortConfig.direction === "asc"
+                        ? ArrowUp
+                        : ArrowDown
+                      : ArrowUpDown;
+                    const widths: Record<string, string> = {
+                      name: "",
+                      type: "w-32",
+                      size: "w-32",
+                      lastModified: "w-48",
+                    };
+                    return (
+                      <th
+                        key={field}
+                        className={`px-6 py-3 font-medium ${widths[field]} cursor-pointer select-none group hover:text-vault-text transition-colors`}
+                        onClick={() => {
+                          if (sortConfig.field === field) {
+                            setSortConfig(c => ({
+                              ...c,
+                              direction: c.direction === "asc" ? "desc" : "asc",
+                            }));
+                          } else {
+                            setSortConfig({ field, direction: "asc" });
+                          }
+                        }}
+                      >
+                        <span className="flex items-center gap-1">
+                          {labels[field]}
+                          <Icon
+                            className={`w-3 h-3 ${active ? "opacity-100" : "opacity-30 group-hover:opacity-60"}`}
+                          />
+                        </span>
+                      </th>
+                    );
+                  },
+                )}
                 <th className="px-6 py-3 font-medium w-24">Actions</th>
               </tr>
             </thead>
@@ -448,6 +464,9 @@ export function FileExplorer({
                         className="bg-transparent border-b border-vault-border text-sm text-vault-text outline-none placeholder-vault-text-muted w-48 disabled:opacity-50"
                       />
                     </div>
+                  </td>
+                  <td className="px-6 py-3 text-sm text-vault-text-muted">
+                    {getFileTypeLabel(newFileName)}
                   </td>
                   <td className="px-6 py-3 text-sm text-vault-text-muted">—</td>
                   <td className="px-6 py-3 text-sm text-vault-text-muted">
@@ -480,6 +499,9 @@ export function FileExplorer({
                       </span>
                     </div>
                   </td>
+                  <td className="px-6 py-3 text-sm text-vault-text-muted">
+                    Folder
+                  </td>
                   <td className="px-6 py-3 text-sm text-vault-text-muted">—</td>
                   <td className="px-6 py-3 text-sm text-vault-text-muted">—</td>
                   <td className="px-6 py-3">
@@ -509,6 +531,9 @@ export function FileExplorer({
                       <FileIcon className="w-5 h-5 text-vault-text-muted flex-shrink-0" />
                       <span className="text-sm truncate">{obj.name}</span>
                     </div>
+                  </td>
+                  <td className="px-6 py-3 text-sm text-vault-text-secondary">
+                    {getFileTypeLabel(obj.name, obj.contentType)}
                   </td>
                   <td className="px-6 py-3 text-sm text-vault-text-secondary">
                     {formatFileSize(obj.size)}
